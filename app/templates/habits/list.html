@@ -6,9 +6,13 @@
     <a class="btn" href="/habitos/nuevo">+ Nuevo hábito</a>
 </div>
 
+{% for section in sections %}
+<h2>
+    <span class="badge badge-cat-{{ section.key }}">{{ section.label }}</span>
+</h2>
 <div class="card">
-    {% if rows %}
-        {% for row in rows %}
+    {% if section.rows %}
+        {% for row in section.rows %}
         <div class="list-row" id="habit-row-{{ row.habit.id }}">
             <div class="checkbox-row">
                 <input type="checkbox" data-habit-id="{{ row.habit.id }}"
@@ -16,7 +20,6 @@
                 <div>
                     <div><a href="/habitos/{{ row.habit.id }}">{{ row.habit.name }}</a></div>
                     <div class="muted">
-                        {{ row.habit.category or "Sin categoría" }} ·
                         {{ row.habit.frequency }}
                         {% if row.habit.frequency == "semanal" %}({{ row.habit.target_days_per_week }}x/semana){% endif %}
                         · Racha: <span class="streak-value">{{ row.streak }}</span> día(s)
@@ -32,9 +35,10 @@
         </div>
         {% endfor %}
     {% else %}
-        <div class="empty-state">Aún no tienes hábitos. <a href="/habitos/nuevo">Crea el primero</a>.</div>
+        <div class="empty-state">Sin hábitos en esta categoría todavía. <a href="/habitos/nuevo">Agrega uno</a>.</div>
     {% endif %}
 </div>
+{% endfor %}
 
 <script>
 document.querySelectorAll(".habit-checkbox").forEach(cb => {

@@ -140,6 +140,10 @@ form.inline { display: inline; }
 .badge-proxima { background: #fef9c3; color: #92722a; }
 .badge-normal { background: #e5e7eb; color: var(--text-muted); }
 
+.badge-cat-fisico { background: #dcfce7; color: #15803d; }
+.badge-cat-psicologico { background: #ede9fe; color: #6d28d9; }
+.badge-cat-social { background: #fce7f3; color: #be185d; }
+
 .progress {
     background: #eceef2;
     border-radius: 999px;

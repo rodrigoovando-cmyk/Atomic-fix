@@ -8,7 +8,11 @@
     <input type="text" name="name" value="{{ habit.name if habit else '' }}" required>
 
     <label>Categoría</label>
-    <input type="text" name="category" value="{{ habit.category if habit else '' }}" placeholder="Ej. Salud, Trabajo">
+    <select name="category" required>
+        {% for key, label in categories %}
+        <option value="{{ key }}" {% if habit and habit.category == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
 
     <label>Frecuencia</label>
     <select name="frequency" id="frequency">

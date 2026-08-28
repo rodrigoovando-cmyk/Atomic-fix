@@ -21,7 +21,7 @@ class Habit(Base):
 
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
-    category = Column(String, nullable=True)
+    category = Column(String, nullable=False, default="fisico")  # fisico | psicologico | social
     frequency = Column(String, nullable=False, default="diario")  # diario | semanal
     target_days_per_week = Column(Integer, nullable=True)
     active = Column(Boolean, default=True)
