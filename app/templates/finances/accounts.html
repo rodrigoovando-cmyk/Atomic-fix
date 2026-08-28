@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Cuentas · Atomic Fix{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Finanzas</h1>
+</div>
+
+<div class="tabs">
+    <a href="/finanzas">Resumen</a>
+    <a href="/finanzas/transacciones">Transacciones</a>
+    <a href="/finanzas/cuentas" class="active">Cuentas</a>
+    <a href="/finanzas/presupuestos">Presupuestos</a>
+    <a href="/finanzas/recurrentes">Recurrentes</a>
+</div>
+
+<h2>Nueva cuenta</h2>
+<form class="card form-card" method="post" action="/finanzas/cuentas">
+    <label>Nombre</label>
+    <input type="text" name="name" required placeholder="Ej. BBVA, Efectivo, Tarjeta Oro">
+
+    <label>Tipo</label>
+    <select name="type">
+        <option value="efectivo">Efectivo</option>
+        <option value="banco">Banco</option>
+        <option value="tarjeta">Tarjeta</option>
+    </select>
+
+    <label>Balance inicial</label>
+    <input type="number" step="0.01" name="initial_balance" value="0">
+
+    <button class="btn" type="submit">Crear cuenta</button>
+</form>
+
+<h2>Tus cuentas</h2>
+<div class="card">
+    {% if rows %}
+        {% for row in rows %}
+        <div class="list-row">
+            <div>
+                <div>{{ row.account.name }}</div>
+                <div class="muted">{{ row.account.type }}</div>
+            </div>
+            <div class="checkbox-row">
+                <strong>${{ "%.2f"|format(row.balance) }}</strong>
+                <form class="inline" method="post" action="/finanzas/cuentas/{{ row.account.id }}/eliminar" onsubmit="return confirm('¿Eliminar esta cuenta?');">
+                    <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">No tienes cuentas registradas.</div>
+    {% endif %}
+</div>
+{% endblock %}

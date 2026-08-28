@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Atomic Fix{% endblock %}
+{% block content %}
+<h1>Hoy</h1>
+<p class="muted">Tu resumen del día.</p>
+
+<div class="card-grid">
+    <div class="card">
+        <div class="stat-label">Balance total</div>
+        <div class="stat">${{ "%.2f"|format(balance_total) }}</div>
+        <a class="btn btn-sm btn-secondary" href="/finanzas">Ver finanzas</a>
+    </div>
+    <div class="card">
+        <div class="stat-label">Hábitos activos</div>
+        <div class="stat">{{ habit_rows|length }}</div>
+        <a class="btn btn-sm btn-secondary" href="/habitos">Ver hábitos</a>
+    </div>
+    <div class="card">
+        <div class="stat-label">Metas próximas a vencer</div>
+        <div class="stat">{{ goal_rows|length }}</div>
+        <a class="btn btn-sm btn-secondary" href="/metas">Ver metas</a>
+    </div>
+</div>
+
+<h2>Hábitos de hoy</h2>
+<div class="card">
+    {% if habit_rows %}
+        {% for row in habit_rows %}
+        <div class="list-row" id="habit-row-{{ row.habit.id }}">
+            <div class="checkbox-row">
+                <input type="checkbox" data-habit-id="{{ row.habit.id }}"
+                       class="habit-checkbox" {% if row.checked_today %}checked{% endif %}>
+                <div>
+                    <div>{{ row.habit.name }}</div>
+                    <div class="muted">Racha: <span class="streak-value">{{ row.streak }}</span> día(s)</div>
+                </div>
+            </div>
+            <a class="muted" href="/habitos/{{ row.habit.id }}">Ver</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">Aún no tienes hábitos. <a href="/habitos/nuevo">Crea el primero</a>.</div>
+    {% endif %}
+</div>
+
+<h2>Metas próximas</h2>
+<div class="card">
+    {% if goal_rows %}
+        {% for row in goal_rows %}
+        <div class="list-row">
+            <div>
+                <div>{{ row.goal.name }}</div>
+                <div class="muted">Vence: {{ row.goal.deadline }}</div>
+            </div>
+            <span class="badge badge-{{ row.urgency }}">{{ row.urgency }}</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">No hay metas con fecha límite próxima.</div>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll(".habit-checkbox").forEach(cb => {
+    cb.addEventListener("change", async () => {
+        const habitId = cb.dataset.habitId;
+        const res = await fetch(`/habitos/${habitId}/checkin`, { method: "POST" });
+        const data = await res.json();
+        cb.checked = data.completed;
+        const row = document.getElementById(`habit-row-${habitId}`);
+        row.querySelector(".streak-value").textContent = data.streak;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.name }} · Atomic Fix{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>{{ goal.name }}</h1>
+    <div>
+        <a class="btn btn-secondary" href="/metas/{{ goal.id }}/editar">Editar</a>
+        <a class="btn btn-secondary" href="/metas">Volver</a>
+    </div>
+</div>
+
+<div class="checkbox-row" style="margin-bottom: 12px;">
+    <span class="badge badge-{{ goal.priority }}">{{ goal.priority }}</span>
+    {% if urgency %}<span class="badge badge-{{ urgency }}">{{ urgency }}</span>{% endif %}
+    {% if goal.status == "completada" %}<span class="badge badge-baja">Completada</span>{% endif %}
+    <span class="muted">{{ goal.deadline or "Sin fecha límite" }}</span>
+</div>
+
+{% if goal.type == "numerica" %}
+<div class="card">
+    <div class="stat">${{ "%.2f"|format(goal.current_value) }} / ${{ "%.2f"|format(goal.target_value or 0) }}</div>
+    <div class="progress">
+        {% set pct = ((goal.current_value / goal.target_value * 100) if goal.target_value else 0) %}
+        <div class="progress-bar" style="width: {{ [pct, 100] | min }}%;"></div>
+    </div>
+</div>
+
+<h2>Transacciones de ahorro vinculadas</h2>
+<div class="card">
+    {% if goal.linked_transactions %}
+    <table>
+        <thead><tr><th>Fecha</th><th>Cuenta</th><th>Monto</th><th>Nota</th></tr></thead>
+        <tbody>
+        {% for t in goal.linked_transactions %}
+            <tr>
+                <td>{{ t.date }}</td>
+                <td>{{ t.account.name }}</td>
+                <td>${{ "%.2f"|format(t.amount) }}</td>
+                <td>{{ t.note or "-" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        Aún no hay transacciones vinculadas. Ve a
+        <a href="/finanzas/transacciones">Finanzas → Transacciones</a> y elige esta meta al registrar un ingreso.
+    </div>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="card">
+    <div class="muted">{{ checklist_done }} / {{ checklist_total }} tareas completadas</div>
+    <div class="progress">
+        {% set pct = ((checklist_done / checklist_total * 100) if checklist_total else 0) %}
+        <div class="progress-bar" style="width: {{ pct }}%;"></div>
+    </div>
+</div>
+
+<h2>Subtareas</h2>
+<form class="card form-card" method="post" action="/metas/{{ goal.id }}/subtareas">
+    <label>Nueva tarea</label>
+    <input type="text" name="description" required placeholder="Ej. Investigar escuelas de inglés">
+    <button class="btn" type="submit">Agregar</button>
+</form>
+
+<div class="card">
+    {% if goal.subtasks %}
+        {% for s in goal.subtasks|sort(attribute="order") %}
+        <div class="list-row" id="subtask-{{ s.id }}">
+            <div class="checkbox-row">
+                <input type="checkbox" class="subtask-checkbox" data-subtask-id="{{ s.id }}" {% if s.done %}checked{% endif %}>
+                <span>{{ s.description }}</span>
+            </div>
+            <form class="inline" method="post" action="/metas/{{ goal.id }}/subtareas/{{ s.id }}/eliminar">
+                <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
+            </form>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">Aún no hay subtareas.</div>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll(".subtask-checkbox").forEach(cb => {
+    cb.addEventListener("change", async () => {
+        const id = cb.dataset.subtaskId;
+        await fetch(`/metas/{{ goal.id }}/subtareas/${id}/toggle`, { method: "POST" });
+        location.reload();
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

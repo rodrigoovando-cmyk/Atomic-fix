@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar" if habit else "Nuevo" }} hábito · Atomic Fix{% endblock %}
+{% block content %}
+<h1>{{ "Editar hábito" if habit else "Nuevo hábito" }}</h1>
+
+<form class="card form-card" method="post" action="{{ '/habitos/' ~ habit.id if habit else '/habitos' }}">
+    <label>Nombre</label>
+    <input type="text" name="name" value="{{ habit.name if habit else '' }}" required>
+
+    <label>Categoría</label>
+    <input type="text" name="category" value="{{ habit.category if habit else '' }}" placeholder="Ej. Salud, Trabajo">
+
+    <label>Frecuencia</label>
+    <select name="frequency" id="frequency">
+        <option value="diario" {% if habit and habit.frequency == "diario" %}selected{% endif %}>Diario</option>
+        <option value="semanal" {% if habit and habit.frequency == "semanal" %}selected{% endif %}>Semanal</option>
+    </select>
+
+    <div id="weekly-target" style="display:none;">
+        <label>Días por semana</label>
+        <input type="number" name="target_days_per_week" min="1" max="7"
+               value="{{ habit.target_days_per_week if habit and habit.target_days_per_week else 3 }}">
+    </div>
+
+    <button class="btn" type="submit">Guardar</button>
+    <a class="btn btn-secondary" href="/habitos">Cancelar</a>
+</form>
+
+<script>
+const freq = document.getElementById("frequency");
+const weeklyTarget = document.getElementById("weekly-target");
+function toggleWeekly() {
+    weeklyTarget.style.display = freq.value === "semanal" ? "block" : "none";
+}
+freq.addEventListener("change", toggleWeekly);
+toggleWeekly();
+</script>
+{% endblock %}

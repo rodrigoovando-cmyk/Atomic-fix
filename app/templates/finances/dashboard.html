@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Finanzas · Atomic Fix{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Finanzas</h1>
+</div>
+
+<div class="tabs">
+    <a href="/finanzas" class="active">Resumen</a>
+    <a href="/finanzas/transacciones">Transacciones</a>
+    <a href="/finanzas/cuentas">Cuentas</a>
+    <a href="/finanzas/presupuestos">Presupuestos</a>
+    <a href="/finanzas/recurrentes">Recurrentes</a>
+</div>
+
+{% if applied_recurring %}
+<div class="card">Se aplicaron {{ applied_recurring }} transacción(es) recurrente(s) este mes.</div>
+{% endif %}
+
+<div class="card-grid">
+    <div class="card">
+        <div class="stat-label">Balance total</div>
+        <div class="stat">${{ "%.2f"|format(balance_total) }}</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Ingresos ({{ month }})</div>
+        <div class="stat">${{ "%.2f"|format(ingresos) }}</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Gastos ({{ month }})</div>
+        <div class="stat">${{ "%.2f"|format(gastos) }}</div>
+    </div>
+</div>
+
+<h2>Gasto por categoría</h2>
+<div class="card chart-wrap">
+    <canvas id="categoriaChart"></canvas>
+</div>
+
+<h2>Ingresos vs gastos (últimos 6 meses)</h2>
+<div class="card chart-wrap">
+    <canvas id="mensualChart"></canvas>
+</div>
+
+<script>
+fetch(`/finanzas/api/resumen?month={{ month }}`)
+    .then(res => res.json())
+    .then(data => {
+        new Chart(document.getElementById("categoriaChart"), {
+            type: "pie",
+            data: {
+                labels: data.categorias,
+                datasets: [{ data: data.montos_categoria }]
+            }
+        });
+        new Chart(document.getElementById("mensualChart"), {
+            type: "bar",
+            data: {
+                labels: data.meses,
+                datasets: [
+                    { label: "Ingresos", data: data.ingresos_por_mes, backgroundColor: "#16a34a" },
+                    { label: "Gastos", data: data.gastos_por_mes, backgroundColor: "#dc2626" }
+                ]
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Metas · Atomic Fix{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Metas</h1>
+    <a class="btn" href="/metas/nueva">+ Nueva meta</a>
+</div>
+
+<div class="card-grid">
+    {% for row in rows %}
+    <div class="card">
+        <div class="page-header" style="margin-bottom:8px;">
+            <a href="/metas/{{ row.goal.id }}"><strong>{{ row.goal.name }}</strong></a>
+            <span class="badge badge-{{ row.goal.priority }}">{{ row.goal.priority }}</span>
+        </div>
+
+        {% if row.goal.type == "numerica" %}
+            <div class="muted">${{ "%.2f"|format(row.goal.current_value) }} / ${{ "%.2f"|format(row.goal.target_value or 0) }}</div>
+            <div class="progress">
+                {% set pct = ((row.goal.current_value / row.goal.target_value * 100) if row.goal.target_value else 0) %}
+                <div class="progress-bar" style="width: {{ [pct, 100] | min }}%;"></div>
+            </div>
+        {% else %}
+            <div class="muted">{{ row.checklist_done }} / {{ row.checklist_total }} tareas</div>
+            <div class="progress">
+                {% set pct = ((row.checklist_done / row.checklist_total * 100) if row.checklist_total else 0) %}
+                <div class="progress-bar" style="width: {{ pct }}%;"></div>
+            </div>
+        {% endif %}
+
+        <div class="checkbox-row" style="justify-content: space-between; margin-top: 8px;">
+            <span class="muted">{{ row.goal.deadline or "Sin fecha límite" }}</span>
+            {% if row.urgency %}<span class="badge badge-{{ row.urgency }}">{{ row.urgency }}</span>{% endif %}
+        </div>
+        {% if row.goal.status == "completada" %}<span class="badge badge-baja">Completada</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">Aún no tienes metas. <a href="/metas/nueva">Crea la primera</a>.</div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ habit.name }} · Atomic Fix{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>{{ habit.name }}</h1>
+    <a class="btn btn-secondary" href="/habitos">Volver</a>
+</div>
+
+<div class="card-grid">
+    <div class="card">
+        <div class="stat-label">Racha actual</div>
+        <div class="stat">{{ streak }} día(s)</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">% de cumplimiento</div>
+        <div class="stat">{{ pct }}%</div>
+    </div>
+</div>
+
+<h2>Calendario del mes</h2>
+<div class="card">
+    <div id="calendar" class="calendar-grid"></div>
+</div>
+
+<script>
+const habitId = {{ habit.id }};
+const now = new Date();
+const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+fetch(`/habitos/${habitId}/checkins?month=${month}`)
+    .then(res => res.json())
+    .then(data => {
+        const doneDays = new Set(data.days.map(d => d.split("-")[2]));
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const cal = document.getElementById("calendar");
+        for (let d = 1; d <= daysInMonth; d++) {
+            const cell = document.createElement("div");
+            const dayStr = String(d).padStart(2, "0");
+            cell.className = "calendar-day" + (doneDays.has(dayStr) ? " done" : "");
+            cell.textContent = d;
+            cal.appendChild(cell);
+        }
+    });
+</script>
+{% endblock %}

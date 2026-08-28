@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Hábitos · Atomic Fix{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Hábitos</h1>
+    <a class="btn" href="/habitos/nuevo">+ Nuevo hábito</a>
+</div>
+
+<div class="card">
+    {% if rows %}
+        {% for row in rows %}
+        <div class="list-row" id="habit-row-{{ row.habit.id }}">
+            <div class="checkbox-row">
+                <input type="checkbox" data-habit-id="{{ row.habit.id }}"
+                       class="habit-checkbox" {% if row.checked_today %}checked{% endif %}>
+                <div>
+                    <div><a href="/habitos/{{ row.habit.id }}">{{ row.habit.name }}</a></div>
+                    <div class="muted">
+                        {{ row.habit.category or "Sin categoría" }} ·
+                        {{ row.habit.frequency }}
+                        {% if row.habit.frequency == "semanal" %}({{ row.habit.target_days_per_week }}x/semana){% endif %}
+                        · Racha: <span class="streak-value">{{ row.streak }}</span> día(s)
+                    </div>
+                </div>
+            </div>
+            <div>
+                <a class="btn btn-sm btn-secondary" href="/habitos/{{ row.habit.id }}/editar">Editar</a>
+                <form class="inline" method="post" action="/habitos/{{ row.habit.id }}/eliminar" onsubmit="return confirm('¿Eliminar este hábito?');">
+                    <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">Aún no tienes hábitos. <a href="/habitos/nuevo">Crea el primero</a>.</div>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll(".habit-checkbox").forEach(cb => {
+    cb.addEventListener("change", async () => {
+        const habitId = cb.dataset.habitId;
+        const res = await fetch(`/habitos/${habitId}/checkin`, { method: "POST" });
+        const data = await res.json();
+        cb.checked = data.completed;
+        const row = document.getElementById(`habit-row-${habitId}`);
+        row.querySelector(".streak-value").textContent = data.streak;
+    });
+});
+</script>
+{% endblock %}
